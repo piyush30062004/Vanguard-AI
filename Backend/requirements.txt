@@ -1,0 +1,13 @@
+flask
+flask-cors
+torch
+torchvision
+transformers
+statsmodels
+xgboost
+requests
+numpy
+pandas
+pillow
+scikit-learn
+anthropic
