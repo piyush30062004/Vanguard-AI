@@ -1,24 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════════
-   VANGUARD-AI — Global Supply Chain Risk Command Center
-   CINEMATIC 3D OVERHAUL v5.0  —  FIXED EDITION
-   
-   Fixes applied vs v4.0:
-   FIX 1: backdrop-filter REMOVED from .score-card / .port-card / .welcome-module
-           (backdrop-filter flattens preserve-3d — #1 killer of 3D tilt)
-   FIX 2: isolation:isolate REMOVED from .app-wrapper
-           (isolation creates stacking context that breaks perspective chain)
-   FIX 3: transform-style:preserve-3d added to full parent chain in CSS
-           so translateZ on child text/icons actually renders in Z-space
-   FIX 4: translateZ boosted in CSS (6px→18px equivalents) + will-change
-           moved to hover-only to prevent GPU layer flattening
-   FIX 5: ::before/::after conflicts on .score-card / .port-card /
-           .welcome-module neutralised — panel wildcard no longer bleeds in
-   FIX 6: clip-path on .analyze-btn wrapped with drop-shadow filter on a
-           parent .analyze-btn-wrap so glow survives the clip boundary
-   FIX 7: .tilt-card stacking context chain hardened — every relevant
-           ancestor now carries preserve-3d explicitly
-═══════════════════════════════════════════════════════════════════════ */
-
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Teko:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Exo+2:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&display=swap');
 
 *,
@@ -29,9 +8,6 @@
   box-sizing: border-box;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   DESIGN TOKENS
-════════════════════════════════════════════════════════════════════ */
 :root {
   --void: #010409;
   --abyss: #020712;
@@ -105,7 +81,6 @@
   --shadow-tower:  0 28px 88px rgba(0, 4, 18, 0.97);
   --shadow-inset:  inset 0 3px 10px rgba(0, 2, 14, 0.90), inset 0 -1px 0 rgba(255,255,255,0.025);
 
-  /* ── 3D Cinematic ─────────────────────────────────────────────── */
   --perspective: 900px;
   --tilt-transition: transform 0.55s cubic-bezier(0.22,0.61,0.36,1),
                      box-shadow 0.40s cubic-bezier(0.22,0.61,0.36,1);
@@ -115,9 +90,6 @@
   --ease-relay:      cubic-bezier(0.40, 0.00, 0.20, 1);
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   BASE
-════════════════════════════════════════════════════════════════════ */
 html, body, #root { height: 100%; width: 100%; }
 
 body {
@@ -131,18 +103,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   APP SHELL
-   FIX 2: isolation:isolate REMOVED — it was creating a new stacking
-   context that broke the perspective inheritance chain for TiltCard.
-════════════════════════════════════════════════════════════════════ */
 .app-wrapper {
   position: relative;
   z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* ✅ FIX 2: NO isolation:isolate here */
 }
 
 .realistic-bg {
@@ -163,15 +129,6 @@ body {
   pointer-events: none;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   PANEL SYSTEM — Glassmorphic base
-   FIX 1+5: backdrop-filter and corner bracket pseudo-elements now
-   apply ONLY to static panels/sections — NOT to tilt cards.
-   Tilt cards (.score-card, .port-card, .welcome-module) get solid
-   opaque backgrounds instead so preserve-3d can work.
-════════════════════════════════════════════════════════════════════ */
-
-/* Static panels get blur glass — they don't tilt so no conflict */
 [class*="-panel"],
 [class*="-section"] {
   background: rgba(8, 20, 50, 0.50) !important;
@@ -184,18 +141,13 @@ body {
   box-shadow: 0 20px 50px rgba(0, 4, 18, 0.55);
 }
 
-/* ✅ FIX 1: Tilt cards get SOLID backgrounds — no backdrop-filter.
-   backdrop-filter forces a compositing layer that CANCELS preserve-3d. */
 .score-card,
 .port-card,
 .welcome-module {
   position: relative;
   border-radius: 14px;
-  /* NO backdrop-filter — it kills preserve-3d */
-  /* NO isolation — it breaks the perspective chain */
 }
 
-/* Corner brackets — static panels only */
 [class*="-panel"]::before,
 [class*="-section"]::before,
 .gauge-panel::before {
@@ -227,9 +179,6 @@ body {
   pointer-events: none;
 }
 
-/* ✅ FIX 5: Explicitly neutralise ::before/::after on tilt card children
-   so the panel wildcard [class*="-panel"] corner bracket rules don't
-   bleed in via the .chart-panel, .gauge-panel class matches. */
 .score-card::before,
 .score-card::after,
 .port-card::before,
@@ -238,7 +187,6 @@ body {
   display: none !important;
 }
 
-/* .score-card::before is re-used as the colour stripe — restore it */
 .score-card::before {
   display: block !important;
   content: '';
@@ -266,9 +214,6 @@ body {
 .section-title::before { content: '◆'; color: var(--sodium-core); font-size: 0.83rem; opacity: 0.95; }
 .section-title::after  { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--weld-dim) 0%, transparent 100%); }
 
-/* ════════════════════════════════════════════════════════════════════
-   HEADER
-════════════════════════════════════════════════════════════════════ */
 .header {
   display: flex;
   align-items: center;
@@ -396,9 +341,6 @@ body {
   50%       { transform: scale(1.45); box-shadow: 0 0 0 5px rgba(0,200,80,0.07), 0 0 28px var(--go-bright); }
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   MAIN CONTAINER
-════════════════════════════════════════════════════════════════════ */
 .main-container {
   flex: 1;
   max-width: 1520px;
@@ -410,14 +352,10 @@ body {
   gap: 22px;
   position: relative;
   z-index: 1;
-  /* ✅ FIX 3: perspective set here so all descendant tilt cards share it */
   perspective: var(--perspective);
   perspective-origin: 50% 50%;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   CONTROL PANEL
-════════════════════════════════════════════════════════════════════ */
 .control-panel {
   display: flex;
   align-items: center;
@@ -487,10 +425,6 @@ body {
   font-weight: 600;
 }
 
-/* ── ANALYZE BUTTON WRAPPER — FIX 6 ─────────────────────────────────
-   clip-path on the button itself clips the outer glow/shadow.
-   The wrapper carries the drop-shadow filter so the glow extends
-   OUTSIDE the clip boundary, giving the cinematic lifted look. */
 .analyze-btn-wrap {
   display: inline-block;
   filter: drop-shadow(0 8px 20px rgba(232,150,12,0.30));
@@ -502,7 +436,6 @@ body {
   filter: drop-shadow(0 12px 36px rgba(232,150,12,0.55));
 }
 
-/* ── ANALYZE BUTTON — cinematic 3D ── */
 .analyze-btn {
   background: linear-gradient(175deg, var(--sodium-hot) 0%, var(--sodium-core) 38%, var(--sodium-cool) 75%, var(--sodium-dim) 100%);
   border: none;
@@ -531,7 +464,6 @@ body {
   transform-style: preserve-3d;
 }
 
-/* Fresnel specular highlight */
 .analyze-btn::before {
   content: '';
   position: absolute;
@@ -542,7 +474,6 @@ body {
   transition: opacity 0.22s ease;
 }
 
-/* Light sweep */
 .analyze-btn::after {
   content: '';
   position: absolute;
@@ -565,7 +496,6 @@ body {
     0 6px 0 var(--sodium-coal),
     0 10px 34px rgba(232,150,12,0.50),
     inset 0 1px 0 rgba(255,255,255,0.40);
-  /* ✅ FIX 4: stronger lift — translateZ + rotateX give real depth feel */
   transform: translateY(-5px) perspective(var(--perspective)) rotateX(4deg) translateZ(4px);
   letter-spacing: 3.5px;
 }
@@ -601,9 +531,6 @@ body {
   padding-left: 14px;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   LOADING STATE
-════════════════════════════════════════════════════════════════════ */
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -688,34 +615,22 @@ body {
 
 @keyframes teletype-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
 
-/* ════════════════════════════════════════════════════════════════════
-   TILT CARD — 3D perspective wrapper
-   FIX 3+7: Full preserve-3d chain from .tilt-card down through all
-   card children. Without this chain, translateZ on inner elements
-   (score value, icon) renders flat.
-════════════════════════════════════════════════════════════════════ */
 .tilt-card {
   position: relative;
   transform-origin: center center;
-  transform-style: preserve-3d;     /* ✅ FIX 3: must be on tilt-card */
-  /* ✅ FIX 4: will-change only on hover — prevents GPU layer forcing
-     that can accidentally flatten 3D contexts in Chrome/Safari */
+  transform-style: preserve-3d;
 }
 
 .tilt-card:hover {
   will-change: transform;
 }
 
-/* Propagate preserve-3d to direct card children */
 .tilt-card > .score-card,
 .tilt-card > .port-card,
 .tilt-card > .welcome-module {
-  transform-style: preserve-3d;    /* ✅ FIX 3 */
+  transform-style: preserve-3d;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   SCORE CARDS
-════════════════════════════════════════════════════════════════════ */
 .score-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -730,7 +645,6 @@ body {
   gap: 8px;
   text-align: center;
   overflow: hidden;
-  /* ✅ FIX 1: Solid opaque background — no backdrop-filter */
   background: linear-gradient(162deg, rgba(14, 30, 58, 0.97) 0%, rgba(8, 18, 42, 0.99) 100%);
   border: 1px solid var(--weld-mid);
   border-radius: 14px;
@@ -742,7 +656,6 @@ body {
   transition: box-shadow 0.40s var(--ease-mechanical);
 }
 
-/* Hover — deepen shadow to sell the lift */
 .tilt-card:hover .score-card {
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.06),
@@ -755,7 +668,6 @@ body {
   font-size: 1.45rem;
   line-height: 1;
   filter: drop-shadow(0 0 7px currentColor);
-  /* ✅ FIX 3: translateZ works now that preserve-3d chain is intact */
   transform: translateZ(10px);
 }
 
@@ -776,7 +688,6 @@ body {
   line-height: 1;
   letter-spacing: 1px;
   text-shadow: 0 0 22px currentColor, 0 3px 6px rgba(0,0,0,0.85);
-  /* ✅ FIX 4: pushed further forward in Z-space for cinematic depth */
   transform: translateZ(18px);
 }
 
@@ -789,18 +700,12 @@ body {
   transform: translateZ(6px);
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   DASHBOARD GRID
-════════════════════════════════════════════════════════════════════ */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   gap: 18px;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   DECISION PANEL
-════════════════════════════════════════════════════════════════════ */
 .decision-panel {
   padding: 28px;
   background: linear-gradient(158deg, rgba(12, 26, 52, 0.99) 0%, rgba(7, 16, 38, 0.99) 100%);
@@ -900,9 +805,6 @@ body {
   box-shadow: inset 0 3px 10px rgba(0,0,0,0.45), -2px 0 16px rgba(0,190,74,0.05);
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   GAUGE PANEL
-════════════════════════════════════════════════════════════════════ */
 .gauge-panel {
   padding: 28px 26px;
   display: flex;
@@ -1004,9 +906,6 @@ body {
   letter-spacing: 2px;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   CHARTS GRID
-════════════════════════════════════════════════════════════════════ */
 .charts-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1037,10 +936,6 @@ body {
 .chart-panel h3::before { content: '◆'; color: var(--sodium-core); font-size: 0.83rem; opacity: 0.90; }
 .chart-panel h3::after  { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--weld-dim) 0%, transparent 100%); }
 
-/* ════════════════════════════════════════════════════════════════════
-   PORT COMPARISON — TiltCard wraps each port-card
-   FIX 1+5: solid background, no backdrop-filter, no pseudo conflict
-════════════════════════════════════════════════════════════════════ */
 .ports-section { padding: 24px 26px; }
 
 .ports-grid {
@@ -1050,7 +945,6 @@ body {
 }
 
 .port-card {
-  /* ✅ FIX 1: Solid background — no backdrop-filter */
   background: linear-gradient(158deg, rgba(13, 28, 55, 0.98) 0%, rgba(7, 16, 38, 0.99) 100%);
   border: 1px solid var(--weld-mid);
   border-radius: 14px;
@@ -1066,7 +960,6 @@ body {
   transition: box-shadow 0.40s var(--ease-mechanical);
 }
 
-/* Bottom status strip via a real child element (avoids ::after conflict) */
 .port-card-strip {
   position: absolute;
   bottom: 0; left: 0; right: 0;
@@ -1081,7 +974,6 @@ body {
   opacity: 0.75;
 }
 
-/* Deepen shadow on hover to sell the lift */
 .tilt-card:hover .port-card {
   box-shadow:
     0 28px 60px rgba(0,4,20,0.90),
@@ -1120,9 +1012,6 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.55);
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   NEWS / INTEL FEED
-════════════════════════════════════════════════════════════════════ */
 .news-section {
   padding: 26px 28px;
   background: linear-gradient(180deg, rgba(10, 22, 46, 0.99) 0%, rgba(6, 14, 34, 0.99) 100%);
@@ -1178,9 +1067,6 @@ body {
 .news-headline { font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; color: var(--text-readout); margin-bottom: 5px; line-height: 1.55; }
 .news-meta     { display: flex; gap: 16px; font-family: var(--font-teletype); font-size: 0.91rem; color: var(--text-ghost); letter-spacing: 2px; }
 
-/* ════════════════════════════════════════════════════════════════════
-   CHATBOT
-════════════════════════════════════════════════════════════════════ */
 .chatbot-section {
   padding: 28px;
   background: linear-gradient(180deg, rgba(6,16,36,1.0) 0%, rgba(4,10,26,1.0) 100%);
@@ -1317,7 +1203,6 @@ body {
   box-shadow: var(--shadow-inset), 0 0 0 1px var(--weld-dim), 0 0 20px var(--sodium-trace);
 }
 
-/* ── TRANSMIT button — FIX 6: wrap for glow outside clip-path ── */
 .chat-send-wrap {
   display: inline-block;
   filter: drop-shadow(0 4px 12px rgba(232,150,12,0.22));
@@ -1328,7 +1213,6 @@ body {
   filter: drop-shadow(0 6px 20px rgba(232,150,12,0.45));
 }
 
-/* TRANSMIT — cinematic 3D lift */
 .chat-send {
   background: linear-gradient(175deg, var(--sodium-core) 0%, var(--sodium-cool) 100%);
   border: none;
@@ -1404,10 +1288,6 @@ body {
   transform: translateY(-1px);
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   WELCOME SCREEN
-   FIX 1+5: welcome-module gets solid background, no backdrop-filter
-════════════════════════════════════════════════════════════════════ */
 .welcome {
   display: flex;
   flex-direction: column;
@@ -1528,7 +1408,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  /* ✅ FIX 1: Solid opaque background — no backdrop-filter */
   background: linear-gradient(158deg, rgba(14, 30, 60, 0.98) 0%, rgba(8, 18, 44, 0.99) 100%);
   border: 1px solid var(--weld-mid);
   border-radius: 14px;
@@ -1539,9 +1418,6 @@ body {
   transition: box-shadow 0.40s var(--ease-mechanical);
 }
 
-/* Top edge glow on hover — via a real pseudo-element (::before cleared above)
-   But welcome-module::before was set to 'display:none' above.
-   Re-enable it specifically just for welcome-module top-glow: */
 .welcome-module::before {
   display: block !important;
   content: '';
@@ -1586,27 +1462,18 @@ body {
 
 .welcome-quote::before, .welcome-quote::after { content: '⬡'; font-size: 0.77rem; opacity: 0.32; margin: 0 12px; color: var(--sodium-dim); }
 
-/* ════════════════════════════════════════════════════════════════════
-   SCROLLBAR
-════════════════════════════════════════════════════════════════════ */
 ::-webkit-scrollbar       { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: rgba(2,4,16,0.75); border-left: 1px solid rgba(232,150,12,0.04); }
 ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--sodium-dim) 0%, var(--sodium-cool) 100%); border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--sodium-core); }
 ::selection { background: rgba(232,150,12,0.24); color: var(--sodium-hot); }
 
-/* ════════════════════════════════════════════════════════════════════
-   HUD CROSSHAIRS
-════════════════════════════════════════════════════════════════════ */
 .hud-crosshair { position: fixed; width: 30px; height: 30px; z-index: 50; pointer-events: none; opacity: 0.4; }
 .hud-crosshair.top-left     { top: 110px; left: 20px;  border-top: 2px solid var(--sodium-core); border-left: 2px solid var(--sodium-core); }
 .hud-crosshair.top-right    { top: 110px; right: 20px; border-top: 2px solid var(--sodium-core); border-right: 2px solid var(--sodium-core); }
 .hud-crosshair.bottom-left  { bottom: 20px; left: 20px;  border-bottom: 2px solid var(--sodium-core); border-left: 2px solid var(--sodium-core); }
 .hud-crosshair.bottom-right { bottom: 20px; right: 20px; border-bottom: 2px solid var(--sodium-core); border-right: 2px solid var(--sodium-core); }
 
-/* ════════════════════════════════════════════════════════════════════
-   MICRO-INTERACTION KEYFRAMES
-════════════════════════════════════════════════════════════════════ */
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes slide-in-up   { from { opacity: 0; transform: translateY(18px);  } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-in       { from { opacity: 0; }                               to { opacity: 1; } }
@@ -1626,9 +1493,6 @@ body {
 .ports-grid > *:nth-child(4) { animation-delay: 0.16s; }
 .ports-grid > *:nth-child(5) { animation-delay: 0.20s; }
 
-/* ════════════════════════════════════════════════════════════════════
-   RESPONSIVE
-════════════════════════════════════════════════════════════════════ */
 @media (max-width: 1200px) {
   .score-cards { grid-template-columns: repeat(2, 1fr); }
   .ports-grid  { grid-template-columns: repeat(3, 1fr); }
@@ -1653,9 +1517,6 @@ body {
   .analyze-btn     { width: 100%; text-align: center; }
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   COMMERCIAL ADVERTISEMENT / LANDING PAGE STYLES
-════════════════════════════════════════════════════════════════════ */
 .landing-hero {
   display: flex;
   flex-direction: column;
@@ -1799,7 +1660,6 @@ body {
   margin-top: 4px;
 }
 
-/* Logos Section */
 .logos-panel {
   width: 100%;
   max-width: 1000px;
@@ -1840,7 +1700,6 @@ body {
   opacity: 1;
 }
 
-/* Testimonial Section */
 .testimonial-panel {
   width: 100%;
   max-width: 1000px;
@@ -1868,9 +1727,6 @@ body {
   text-align: right;
 }
 
-
-
-/* Footer styling */
 .landing-footer {
   width: 100%;
   max-width: 1000px;
@@ -1919,4 +1775,4 @@ body {
   .hero-stats-row {
     grid-template-columns: 1fr;
   }
-}
+}
