@@ -11,10 +11,6 @@ import './App.css';
 
 const API = 'http://localhost:5000';
 
-/* ══════════════════════════════════════════════════════════════════════
-   DESIGN TOKENS — mirror App.css CSS variables as JS constants
-   Used only where inline styles are unavoidable (Recharts, SVG, etc.)
-══════════════════════════════════════════════════════════════════════ */
 const T = {
   sodium: '#e8960c',
   sodiumHot: '#ffbb3a',
@@ -50,7 +46,6 @@ const T = {
   fontBody: "'Exo 2', sans-serif",
 };
 
-/* ── Risk colour helpers ─────────────────────────────────────────────── */
 function riskColor(s) {
   if (s >= 75) return T.stop;
   if (s >= 50) return T.hold;
@@ -70,7 +65,6 @@ function riskGlow(s) {
   return 'rgba(0,190,74,0.28)';
 }
 
-/* ── Port manifest data ──────────────────────────────────────────────── */
 const PORTS = {
   Mumbai:    { desc: 'India West Coast — West Asia conflict exposure',   flag: 'IN', region: 'SOUTH ASIA',  code: 'INBOM' },
   Shanghai:  { desc: 'China East Coast — High volume, trade tensions',   flag: 'CN', region: 'EAST ASIA',   code: 'CNSHA' },
@@ -79,9 +73,6 @@ const PORTS = {
   Suez:      { desc: 'Middle East Chokepoint — Maximum volatility zone', flag: 'EG', region: 'MIDDLE EAST', code: 'EGSUZ' },
 };
 
-/* ══════════════════════════════════════════════════════════════════════
-   LIVE UTC CLOCK
-══════════════════════════════════════════════════════════════════════ */
 function LiveClock() {
   const [t, setT] = useState(new Date());
   useEffect(() => {
@@ -96,31 +87,6 @@ function LiveClock() {
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   TILT CARD — 3D perspective wrapper
-
-   FIX 1 (CRITICAL): The CSS preserve-3d chain requires:
-     .tilt-card  (preserve-3d  ← on the wrapper div)
-       └─ .score-card / .port-card / .welcome-module  (preserve-3d ← on the card)
-
-   Previous version put className="score-card panel-enter" directly on
-   <TiltCard> which made TiltCard render ONE div with class="tilt-card
-   score-card panel-enter" — the CSS rule `.tilt-card > .score-card`
-   never matched because .score-card was the SAME element as .tilt-card,
-   not a child of it.
-
-   Fix: TiltCard always renders a plain .tilt-card div.  The card class
-   (.score-card / .port-card / .welcome-module) goes on a CHILD div
-   inside TiltCard at each call site.  See score cards, port cards and
-   welcome modules below.
-
-   FIX 5 (--card-color): CSS `.score-card::before` reads `--card-color`
-   but the variable was set on the TiltCard wrapper (parent), not on the
-   .score-card div that actually uses it.  CSS custom properties DO
-   inherit down, so setting it on the wrapper is fine — but only when
-   the wrapper is an ancestor of .score-card, which the fix above now
-   guarantees.
-══════════════════════════════════════════════════════════════════════ */
 function TiltCard({ children, className, style, intensity = 8, disabled = false }) {
   const ref = useRef(null);
   const frameRef = useRef(null);
@@ -157,8 +123,6 @@ function TiltCard({ children, className, style, intensity = 8, disabled = false 
   return (
     <div
       ref={ref}
-      /* FIX 1: this div is ALWAYS just "tilt-card" — card-specific
-         classes go on a child div at each call site below */
       className={`tilt-card${className ? ' ' + className : ''}`}
       style={{
         '--hotspot-x': '50%',
@@ -172,7 +136,6 @@ function TiltCard({ children, className, style, intensity = 8, disabled = false 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Light hotspot overlay */}
       <div
         className="tilt-hotspot"
         aria-hidden="true"
@@ -192,18 +155,6 @@ function TiltCard({ children, className, style, intensity = 8, disabled = false 
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   CIRCULAR GAUGE — precision analogue instrument face
-
-   FIX 4: App.css has `.gauge-svg { transform: rotate(-90deg); }` which
-   would rotate the whole SVG, but the SVG already compensates internally
-   via `transform="rotate(-90 110 110)"` on the arc stroke and the tick
-   coords are computed from angle = (val/100)*360 - 90.  Rotating the
-   whole SVG a further -90° means labels and ticks all end up sideways.
-   Solution: remove the className="gauge-svg" from the <svg> element so
-   the CSS rule doesn't apply.  The internal rotation on the arc path is
-   already correct and produces the right appearance.
-══════════════════════════════════════════════════════════════════════ */
 function CircularGauge({ score, color }) {
   const R = 90;
   const circ = 2 * Math.PI * R;
@@ -241,16 +192,12 @@ function CircularGauge({ score, color }) {
 
   return (
     <div className="gauge-svg-container">
-      {/* FIX 4: NO className="gauge-svg" — the CSS rule rotates(-90deg)
-          which fights the internal arc rotation and wrecks the gauge.
-          The arc's own transform="rotate(-90 110 110)" is enough. */}
       <svg viewBox="0 0 220 220" width="220" height="220">
         <circle cx="110" cy="110" r={R + 18} fill="none" stroke="rgba(232,150,12,0.06)" strokeWidth="1.2" strokeDasharray="2 10" />
         <circle cx="110" cy="110" r={R + 10} fill="none" stroke="rgba(232,150,12,0.04)" strokeWidth="6"
           strokeDasharray={`${(2 * Math.PI * (R + 10)) / 48 * 0.65} ${(2 * Math.PI * (R + 10)) / 48 * 0.35}`} />
         <circle cx="110" cy="110" r={R} fill="none" stroke="rgba(232,150,12,0.065)" strokeWidth="12" />
         <circle cx="110" cy="110" r={R} fill="none" stroke={color} strokeWidth="12" strokeOpacity="0.045" />
-        {/* Arc — has its OWN rotation transform, no need for outer SVG rotation */}
         <circle cx="110" cy="110" r={R}
           fill="none" stroke={color} strokeWidth="12" strokeLinecap="butt"
           strokeDasharray={circ} strokeDashoffset={offset}
@@ -292,9 +239,6 @@ function CircularGauge({ score, color }) {
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   RISK BAR
-══════════════════════════════════════════════════════════════════════ */
 function RiskBar({ label, value, color }) {
   return (
     <div className="risk-bar-container">
@@ -313,9 +257,6 @@ function RiskBar({ label, value, color }) {
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   CUSTOM RECHARTS TOOLTIP
-══════════════════════════════════════════════════════════════════════ */
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
@@ -340,9 +281,6 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   MAIN APP
-══════════════════════════════════════════════════════════════════════ */
 function getIcon(type, color = 'currentColor', size = 24) {
   const icons = {
     cnn: (
@@ -474,7 +412,6 @@ export default function App() {
     await sendChat(q[type]);
   }
 
-  /* ── Recharts data ── */
   const barData = useMemo(() => results ? [
     { name: 'CNN',   score: results.scores.cnn,   fill: T.watchBright },
     { name: 'NLP',   score: results.scores.nlp,   fill: '#e05a5a' },
@@ -505,14 +442,10 @@ export default function App() {
     { label: 'FINAL RISK',  sub: 'XGBOOST COMPOSITE', val: results.scores.final, icon: getIcon('final', finalColor, 28), color: finalColor,    glow: finalGlow,                 tag: riskLevel(results.scores.final) },
   ] : [];
 
-  /* ════════════════════════════════════════════════════════════════
-     RENDER
-  ════════════════════════════════════════════════════════════════ */
   return (
     <>
       <div className="realistic-bg" />
 
-      {/* ── HUD corners ── */}
       <div className="hud-crosshair top-left" />
       <div className="hud-crosshair top-right" />
       <div className="hud-crosshair bottom-left" />
@@ -520,9 +453,6 @@ export default function App() {
 
       <div className="app-wrapper">
 
-        {/* ══════════════════════════════════════════════════════
-            HEADER
-        ══════════════════════════════════════════════════════ */}
         <header className="header">
           <div>
             <div className="header-logo" data-text="VANGUARD-AI">VANGUARD-AI</div>
@@ -537,12 +467,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* ══════════════════════════════════════════════════════
-            MAIN CONTENT
-        ══════════════════════════════════════════════════════ */}
         <main className="main-container">
 
-          {/* ── CONTROL PANEL ── */}
           <div className="control-panel">
             <span className="control-label">TARGET PORT</span>
             <select className="port-select" value={port} onChange={e => setPort(e.target.value)}>
@@ -559,8 +485,6 @@ export default function App() {
               </span>
             </div>
 
-            {/* FIX 2: Wrap analyze-btn in .analyze-btn-wrap so CSS
-                drop-shadow filter renders outside the clip-path boundary */}
             <div className="analyze-btn-wrap">
               <button className="analyze-btn" onClick={analyze} disabled={loading}>
                 {loading ? 'ANALYZING...' : 'EXECUTE RISK ANALYSIS'}
@@ -570,9 +494,6 @@ export default function App() {
             <span className="port-desc-tag">[{PORTS[port].flag}] {PORTS[port].region}</span>
           </div>
 
-          {/* ══════════════════════════════════════════════════
-              LOADING STATE
-          ══════════════════════════════════════════════════ */}
           {loading && (
             <div className="loading-container">
               <div className="loading-orb"><span /></div>
@@ -593,29 +514,17 @@ export default function App() {
             </div>
           )}
 
-          {/* ══════════════════════════════════════════════════
-              RESULTS
-          ══════════════════════════════════════════════════ */}
           {results && !loading && (
             <>
-              {/* ── SCORE CARDS ──────────────────────────────────────
-                  FIX 1 + FIX 5:
-                  TiltCard renders .tilt-card only.
-                  The .score-card div is now a CHILD of TiltCard so
-                  CSS rule `.tilt-card > .score-card { preserve-3d }` matches.
-                  --card-color is set on the TiltCard (ancestor) and
-                  inherits into .score-card::before which reads it.
-              ─────────────────────────────────────────────────────── */}
               <div className="score-cards">
                 {scoreCards.map((c, i) => (
                   <TiltCard
                     key={i}
                     style={{
-                      '--card-color': c.color,   /* FIX 5: set on ancestor, inherits down */
+                      '--card-color': c.color,
                       animationDelay: `${i * 0.07}s`,
                     }}
                   >
-                    {/* FIX 1: .score-card is now a child div, not on TiltCard itself */}
                     <div className="score-card panel-enter">
                       <span className="score-card-icon" style={{ color: c.color }}>{c.icon}</span>
                       <span className="score-card-label">{c.sub}</span>
@@ -629,9 +538,7 @@ export default function App() {
                 ))}
               </div>
 
-              {/* ── DASHBOARD GRID ── */}
               <div className="dashboard-grid">
-                {/* Decision Panel */}
                 <div className="decision-panel panel-enter-left">
                   <div className="section-title">Decision Engine</div>
                   <div className="decision-badge" style={{ background: results.decision.color, color: '#fff', boxShadow: `0 0 20px ${results.decision.color}44` }}>
@@ -664,7 +571,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Gauge Panel */}
                 <div className="gauge-panel panel-enter">
                   <div className="section-title">Risk Gauge</div>
                   <CircularGauge score={results.scores.final} color={finalColor} />
@@ -688,7 +594,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ── CHARTS GRID ── */}
               <div className="charts-grid">
                 <div className="chart-panel">
                   <h3>Module Score Breakdown</h3>
@@ -735,10 +640,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ── PORT COMPARISON ──────────────────────────────────────
-                  FIX 1 applied here too: TiltCard wraps a .port-card child div.
-                  CSS `.tilt-card > .port-card { preserve-3d }` now matches.
-              ─────────────────────────────────────────────────────────── */}
               <div className="ports-section panel-enter">
                 <h3 style={{ fontFamily: T.fontPanel, fontSize: '0.58rem', fontWeight: 700, letterSpacing: '6px', color: T.sodium, marginBottom: 16, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 14, opacity: 0.88 }}>
                   <span style={{ color: T.sodium, fontSize: '0.48rem', opacity: 0.62 }}>◆</span>
@@ -755,7 +656,6 @@ export default function App() {
                         style={{ color: pc }}
                         intensity={6}
                       >
-                        {/* FIX 1: .port-card is a child div, not on TiltCard */}
                         <div className={`port-card${sel ? ' selected' : ''}`} style={{ color: pc }}>
                           {sel && <div className="selected-tag">ACTIVE</div>}
                           <div className="port-card-emoji" style={{
@@ -779,7 +679,6 @@ export default function App() {
                           <div style={{ fontFamily: T.fontTeletype, fontSize: '0.48rem', letterSpacing: '3px', padding: '3px 10px', border: `1px solid ${pc}30`, background: `${pc}06`, color: pc, textTransform: 'uppercase', clipPath: 'polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%)', marginTop: 2 }}>
                             {riskLevel(pscore)}
                           </div>
-                          {/* Real child element for the bottom strip (avoids ::after conflict) */}
                           <div className="port-card-strip" />
                         </div>
                       </TiltCard>
@@ -788,7 +687,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ── INTELLIGENCE FEED ── */}
               <div className="news-section panel-enter">
                 <h3>
                   Intelligence Feed — Live Headlines
@@ -806,7 +704,6 @@ export default function App() {
                 ))}
               </div>
 
-              {/* ── AI CHATBOT ── */}
               <div className="chatbot-section panel-enter">
                 <h3>VANGUARD-AI Intelligence Assistant</h3>
                 <p className="chatbot-sub">QUERY THE SYSTEM — SHIPPING DECISIONS · RISK ANALYSIS · PORT ROUTING · MARKET INTEL</p>
@@ -837,7 +734,6 @@ export default function App() {
                     onChange={e => setInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter' && !chatBusy) sendChat(input); }}
                   />
-                  {/* FIX 3: Wrap chat-send in .chat-send-wrap for glow outside clip-path */}
                   <div className="chat-send-wrap">
                     <button className="chat-send" onClick={() => sendChat(input)} disabled={chatBusy || !input.trim()}>
                       TRANSMIT
@@ -860,14 +756,9 @@ export default function App() {
             </>
           )}
 
-          {/* ══════════════════════════════════════════════════
-              WELCOME SCREEN
-              FIX 1 applied: .welcome-module is a child div inside TiltCard
-          ══════════════════════════════════════════════════ */}
           {!results && !loading && (
             <div className="landing-page panel-enter" style={{ width: '100%' }}>
-              
-              {/* HERO SECTION */}
+
               <div className="landing-hero">
                 <div className="hero-tag">Enterprise Risk Intelligence</div>
                 <h1 className="hero-title-glowing">
@@ -877,8 +768,8 @@ export default function App() {
                   Mitigate global transit risk, forecast freight rate volatility, and automate routing decisions with our enterprise-grade neural threat detection engine.
                 </p>
                 <div className="hero-actions">
-                  <button 
-                    className="btn-premium-cta primary" 
+                  <button
+                    className="btn-premium-cta primary"
                     onClick={() => {
                       const selectEl = document.querySelector('.port-select');
                       if (selectEl) {
@@ -893,7 +784,7 @@ export default function App() {
                     Request Enterprise Trial
                   </button>
                 </div>
-                
+
                 {demoRequested && (
                   <div className="demo-success-msg">
                     SUCCESS: Enterprise trial request transmitted. Our agents will contact you.
@@ -916,13 +807,12 @@ export default function App() {
                 </div>
               </div>
 
-              {/* CORE MODULES SECTION */}
               <div className="welcome" style={{ borderTop: '1px solid var(--weld-dim)', paddingTop: '40px' }}>
                 <div className="welcome-globe" style={{ color: T.sodium }}>
                   {getIcon('anchor', T.sodium, 84)}
                 </div>
                 <div className="welcome-tagline">PREDICT &nbsp;·&nbsp; PREVENT &nbsp;·&nbsp; PROTECT</div>
-                
+
                 <div className="welcome-modules">
                   {[
                     { icon: getIcon('cnn', T.sodium, 36), title: 'Imagery Module',   desc: 'ResNet50 CNN analyses satellite port imagery for real-time congestion detection' },
@@ -941,7 +831,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* LOGOS / SOCIAL PROOF */}
               <div className="logos-panel">
                 <div className="logos-title">Trusted by Global Logistics Leaders</div>
                 <div className="logos-grid">
@@ -953,7 +842,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* TESTIMONIAL PANEL */}
               <div className="testimonial-panel">
                 <p className="testimonial-quote">
                   "Vanguard AI's predictive chokepoint models saved us millions in demurrage fees during the Red Sea supply chain disruptions. It is an indispensable command tool for modern maritime logistics."
@@ -963,9 +851,6 @@ export default function App() {
                 </div>
               </div>
 
-
-
-              {/* FOOTER */}
               <footer className="landing-footer">
                 <div className="footer-copy">
                   © 2026 VANGUARD AI INC. ALL RIGHTS RESERVED. SECURE COURIER THREAT PROTOCOL V5.0
